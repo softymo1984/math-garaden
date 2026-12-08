@@ -103,7 +103,7 @@ table.pt{border-collapse:collapse;width:100%;font-size:15px}table.pt th,table.pt
 .crow.act{border-color:var(--c)}.crow.ok{border-color:var(--ok)}
 .slots{display:flex;gap:6px;margin-top:4px}.slots i{font-style:normal;width:44px;height:50px;border-radius:8px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-size:26px;font-weight:900}
 .b.card{min-width:56px;font-size:24px}
-.wg,.sg{cursor:pointer}
+.wg,.sg,.spot{cursor:pointer}
 .diag{margin-top:6px}.drow{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;gap:6px;margin:8px 0}
 .dn{font-weight:700;font-size:15px}.qm{color:var(--ng)}
 .dbar{display:flex;height:38px}.dbar i{font-style:normal;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;border-radius:6px 0 0 6px;white-space:nowrap}
@@ -112,7 +112,8 @@ table.pt{border-collapse:collapse;width:100%;font-size:15px}table.pt th,table.pt
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>
-window.onerror=function(msg,src,line){try{var a=document.getElementById('app');if(a&&!window.__ok){a.innerHTML='<h1>さんすうの庭</h1><p style="background:#fff3bf;padding:12px;border-radius:12px">ひらけませんでした。おうちの人に 見せてね。<br><small>'+String(msg).replace(/</g,'&lt;')+'（'+line+'行目）<br>iOSを さいしんに すると なおることが あります。</small></p>'}}catch(e){}};
+window.__show=function(t){try{var a=document.getElementById('app');if(a&&!window.__ok){a.innerHTML='<h1>さんすうの庭</h1><div style="background:#fff3bf;padding:14px;border-radius:12px;font-size:17px;line-height:1.6">ひらけませんでした。おうちの人に 見せてね。<pre style="white-space:pre-wrap;word-break:break-all;font-size:16px;margin:10px 0 0">'+String(t).replace(/</g,'&lt;')+'</pre></div>'}}catch(e){}};
+window.onerror=function(msg,src,line,col,err){window.__show(msg+'\n'+line+'行目 '+col+'文字目\n'+(err&&err.stack?err.stack:'')+'\n'+navigator.userAgent)};
 setTimeout(function(){if(!window.__ok){var a=document.getElementById('app');if(a&&a.textContent.indexOf('読みこみ中')>=0)a.innerHTML+='<p style="background:#fff3bf;padding:12px;border-radius:12px">ひらくのに 時間が かかっています。ページを 読みこみ直してね。<br><small>'+navigator.userAgent.replace(/</g,'&lt;')+'</small></p>'}},6000);
 </script>
 </head>
@@ -120,8 +121,10 @@ setTimeout(function(){if(!window.__ok){var a=document.getElementById('app');if(a
 <div class="wrap" id="app"><h1>さんすうの庭</h1><p>読みこみ中…</p></div>
 <div class="ov" id="ov" hidden><div class="ovc" id="ovc"></div></div>
 <script>
-{
+(function(){
 const KEY='sansu-garden-v1';
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+
 let S={water:0,cleared:{},log:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.water==='number')S=Object.assign({water:0,cleared:{},log:[]},s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -542,7 +545,6 @@ const UNITS=[
  {id:'tabi',g:2,name:'旅人算',sub:'2人の 歩く道',c:'#1f7fd1',ic:'歩',steps:[c=>tabiPlay(c,false),c=>tabiPlay(c,true),tabiChoice]}
 ];
 const UB=id=>UNITS.find(u=>u.id===id);
-const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 let QUEUE=null,QI=0;
 function makeToday(){const w=shuf(['yomu','zukei','senbun']).slice(0,2);return[['suretsu',R(1,4)],...w.map(id=>[id,R(0,UB(id).steps.length-1)])]}
 
@@ -608,8 +610,8 @@ function open(u,i){
       };f.scrollIntoView({behavior:'smooth',block:'nearest'})}};
   u.steps[i](ctx);window.scrollTo(0,0);
 }
-home();window.__ok=true;
-}
+try{home();window.__ok=true}catch(e){window.__show(e.message+'\n'+(e.stack||'')+'\n'+navigator.userAgent)}
+})();
 </script>
 </body>
 </html>
