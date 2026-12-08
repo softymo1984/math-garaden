@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>さんすうの庭</title>
+<meta name="claude:search" content="小学4年生向けの中学受験算数アプリ。数列の何番目、問題文の読み取り、図形の角度、線分図、つるかめ算・植木算・暦算・和差算・旅人算を、絵をタップしたり動かしたりして考え、答えは数字で入力する。正誤の記録と保護者向けの画面がある。問題を解くとごはんをあげられ、たまごから生まれたペットが育つ。iPhoneやiPadのタッチ操作向けの学習ゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、はっきり。子ども1人で読める短い文。
+   IDEA: 自分だけのペット。問題を解くたびにごはんをあげ、たまごから育つ。
+   PICTURE: 空と芝生の上の1本の木。単元ごとの絵はさわって動かす道具。
+   COLOUR and TYPE: 空色の地、芝生の緑、5単元それぞれの色。Zen Maru Gothic。
+   LAYOUT: 上に庭、下に単元カード。単元画面は 問題文→さわる絵→気づき の縦1列。 */
+:root{color-scheme:light dark;--bg:light-dark(#d9effa,#0f2233);--ink:light-dark(#1d2a33,#eef5f9);--card:light-dark(#ffffff,#1a3247);--soft:light-dark(#eef7fc,#14293b);--line:light-dark(#c6dbe6,#2b4a62);--grass:light-dark(#7cc36a,#3f7a3a);--ok:#2f9e5b;--ng:#d9480f;
+--turu:#e0553f;--ueki:#2f9e5b;--koyomi:#7b5cd6;--wasa:#e08a00;--tabi:#1f7fd1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:8px 0 4px;font-weight:900}
+h2{font-size:24px;line-height:1.2;margin:0;font-weight:900}
+.garden{border-radius:24px;position:relative;overflow:hidden;cursor:pointer}
+.pb{transform-box:fill-box;transform-origin:50% 100%}.pb.hop{animation:hop .5s}.wob{animation:wob 2.4s infinite}
+@keyframes hop{40%{transform:translateY(-22px)}}@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.talk{position:absolute;left:12px;top:12px;max-width:62%;background:var(--card);border-radius:14px;padding:6px 12px;font-size:15px;font-weight:700}
+.shelf{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.shelf span{border-radius:12px;padding:2px 10px;color:#fff;font-size:14px;font-weight:700}
+.pname{border:0;background:none;font:inherit;font-weight:900;text-decoration:underline;padding:0 4px;min-height:44px}
+.garden svg{display:block;width:100%;height:auto;max-height:46vh}
+.ovc svg .pb{animation:hop .6s 2}
+.wmsg{background:var(--card);border-radius:14px;padding:6px 14px;font-weight:700;font-size:16px;margin-top:8px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin-top:18px}
+.ucard{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:0;border-radius:18px;padding:14px;min-height:84px;box-shadow:0 2px 0 var(--line)}
+.ucard .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:22px}
+.ucard b{display:block;font-size:19px;line-height:1.3}
+.ucard small{font-size:14px;opacity:.75}
+.pips{display:flex;gap:4px;margin-top:4px}.pips i{width:14px;height:14px;border-radius:50%;background:var(--line)}.pips i.on{background:var(--c)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{border:0;background:var(--card);border-radius:14px;min-width:48px;height:48px;font-size:22px;font-weight:900}
+.q{background:var(--card);border-radius:18px;padding:14px 16px;font-size:18px;border-left:8px solid var(--c)}
+.stage{background:var(--card);border-radius:18px;padding:14px;margin-top:12px}
+.stage svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.fb{margin-top:12px;border-radius:18px;padding:14px 16px;background:var(--soft);min-height:56px}
+.fb.good{background:light-dark(#e3f6e8,#173a26);border:3px solid var(--ok)}
+.fb .big{font-size:22px;font-weight:900;color:var(--ok)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.b{border:0;border-radius:16px;min-height:52px;padding:8px 18px;background:var(--soft);font-weight:700;font-size:18px;box-shadow:0 3px 0 var(--line)}
+.b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.b.main{background:var(--c);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.b:disabled{opacity:.4}
+.zoo{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:12px}
+.ani{border:3px solid var(--line);background:var(--soft);border-radius:16px;padding:4px;aspect-ratio:1}
+.ani.k{border-color:#2f9e5b}
+.ani svg{width:100%;height:100%}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;align-items:center;gap:8px;margin:6px 0;font-size:15px}
+.bar .t{height:26px;background:var(--soft);border-radius:10px;overflow:hidden}
+.bar .f{height:100%;border-radius:10px;transition:width .25s}
+.bar span:last-child{text-align:right;font-weight:900;white-space:nowrap}
+.tape{display:flex;height:40px;margin:6px 0 2px}
+.tape i{flex:none;border:1px solid rgba(0,0,0,.18);border-left:0}
+.tape i:first-child{border-left:1px solid rgba(0,0,0,.18);border-radius:8px 0 0 8px}
+.tape i.cut{background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(0,0,0,.18) 5px 7px)!important;opacity:.5}
+.tl{font-size:15px;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--c);margin:0}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.opts .b{font-size:22px;min-height:64px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.blocks{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.blocks span{background:#f59f00;color:#fff;border-radius:8px;padding:2px 8px;font-size:14px;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(10,30,45,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.ov[hidden]{display:none}
+.ovc{background:var(--card);border-radius:24px;padding:18px;max-width:420px;width:100%;text-align:center}
+.ovc svg{width:100%;height:auto;max-height:44vh}
+.ovc h2{margin:6px 0 4px}
+.reset{margin-top:28px;font-size:14px;opacity:.7;background:none;border:0;text-decoration:underline;min-height:44px}
+.sec{margin:26px 0 0;font-size:22px}
+.today{display:block;width:100%;margin-top:16px;border:0;border-radius:20px;padding:16px 20px;background:#0c8599;color:#fff;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.today b{display:block;font-size:24px}.today small{font-size:15px;opacity:.9}
+.qtag{display:inline-block;margin-bottom:8px;background:var(--c);color:#fff;border-radius:10px;padding:2px 12px;font-size:14px;font-weight:700}
+.kp:not(:empty){margin-top:12px;background:var(--card);border-radius:18px;padding:14px;border:3px solid var(--c)}
+.kpq{font-weight:900;font-size:18px}
+.kpd{font-size:32px;font-weight:900;margin:4px 0 10px}.kpd span{display:inline-block;min-width:3.5em;border-bottom:4px solid var(--c);text-align:center}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:380px}
+.keys .b{min-height:58px;font-size:22px;padding:4px}
+.kok{margin-top:8px;background:light-dark(#e3f6e8,#173a26);border-radius:12px;padding:6px 12px;font-size:16px}
+table.st{border-collapse:collapse;margin-top:10px;font-size:16px}
+table.st th,table.st td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+table.st th{text-align:left;background:var(--soft)}table.st tr.hl td,table.st tr.hl th{background:light-dark(#fff3bf,#4a3f10)}
+table.pt{border-collapse:collapse;width:100%;font-size:15px}table.pt th,table.pt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}table.pt td:first-child{white-space:nowrap}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.plate{background:var(--soft);border:3px solid var(--c);border-radius:50%;aspect-ratio:1;display:grid;place-items:center;font-size:14px;line-height:1.1;text-align:center}.plate b{font-size:22px;display:block}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.dots i{width:14px;height:14px;border-radius:50%;background:#f783ac}
+.crow{display:block;width:100%;text-align:left;border:3px solid var(--line);background:var(--soft);border-radius:14px;padding:8px 10px;margin:8px 0}
+.crow.act{border-color:var(--c)}.crow.ok{border-color:var(--ok)}
+.slots{display:flex;gap:6px;margin-top:4px}.slots i{font-style:normal;width:44px;height:50px;border-radius:8px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;font-size:26px;font-weight:900}
+.b.card{min-width:56px;font-size:24px}
+.wg,.sg{cursor:pointer}
+.diag{margin-top:6px}.drow{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;gap:6px;margin:8px 0}
+.dn{font-weight:700;font-size:15px}.qm{color:var(--ng)}
+.dbar{display:flex;height:38px}.dbar i{font-style:normal;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;border-radius:6px 0 0 6px;white-space:nowrap}
+.dbar i.ex{background:repeating-linear-gradient(45deg,#f06548 0 6px,#ffc9c9 6px 12px);color:#1d2a33;border-radius:0 6px 6px 0}
+.dbar i.ms{background:none;border:2px dashed #2f9e44;color:var(--ink);border-radius:0 6px 6px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>さんすうの庭</h1><p>読みこみ中…</p></div>
+<div class="ov" id="ov" hidden><div class="ovc" id="ovc"></div></div>
+<script>
+{
+const KEY='sansu-garden-v1';
+let S={water:0,cleared:{},log:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.water==='number')S=Object.assign({water:0,cleared:{},log:[]},s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const app=document.getElementById('app'),ov=document.getElementById('ov'),ovc=document.getElementById('ovc');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['日','月','火','水','木','金','土'];
+const DCOL=['#e03131','#f08c00','#e8b100','#2f9e44','#1c7ed6','#5f3dc4','#c2255c'];
+
+/* ---------- 木の絵 ---------- */
+/* ---------- ペット（たまごから育つ） ---------- */
+const STAGES=[[0,'たまご'],[1,'たまごに ひびが 入った！'],[3,'うまれた！ あかちゃん'],[10,'こどもに なった！'],[30,'おとなに なった！'],[60,'りっぱな おとなに なった！']];
+const stageIx=w=>{let k=0;STAGES.forEach(([n],i)=>{if(w>=n)k=i});return k};
+function stageName(w){return STAGES[stageIx(w)][1]}
+const LOOKS=[{b:'#ffb88c',l:'#f08c5a',bl:'#fff0e3',ear:'round',n:'もこ'},{b:'#9ad8f5',l:'#4dabf7',bl:'#eef8ff',ear:'point',n:'ぴよ'},{b:'#c3e88d',l:'#74b816',bl:'#f4fce3',ear:'long',n:'ころ'},{b:'#d0bfff',l:'#9775fa',bl:'#f3f0ff',ear:'point',n:'ふわ'}];
+const FR=()=>S.friends||(S.friends=[]);
+const LK=()=>FR().length%LOOKS.length;
+const CW=()=>S.water-(S.base||0);
+const PN=()=>S.pname||LOOKS[LK()].n;
+const fruitsNow=()=>UNITS.filter(u=>(S.cleared[u.id]||0)>=u.steps.length).map(u=>u.c);
+const dayNum=d=>{const[y,m,dd]=d.split('-').map(Number);return Math.round(new Date(y,m-1,dd).getTime()/864e5)};
+function mood(){if(!S.log.length)return S.water?'hungry':'normal';const diff=dayNum(today())-dayNum(S.log[S.log.length-1].d);return diff<=0?'happy':diff===1?'normal':'hungry'}
+function streak(){const ds=new Set(S.log.map(l=>l.d));let n=0,t=dayNum(today());if(!ds.has(today()))t--;
+  const has=x=>{const dt=new Date(x*864e5);const s=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');return ds.has(s)};
+  while(has(t)){n++;t--}return n}
+function creature(st,md,cols,L){
+  let p=`<ellipse cx="-44" cy="-8" rx="24" ry="13" fill="${L.l}"/><ellipse cx="44" cy="-8" rx="24" ry="13" fill="${L.l}"/>`;
+  if(st>=4)p+=`<path d="M80 -60 q50 -10 36 -50 q-8 -20 -26 -6" fill="none" stroke="${L.l}" stroke-width="16" stroke-linecap="round"/>`;
+  if(st>=3){if(L.ear==='round')p+=`<ellipse cx="-58" cy="-158" rx="20" ry="28" fill="${L.l}" transform="rotate(-20 -58 -158)"/><ellipse cx="58" cy="-158" rx="20" ry="28" fill="${L.l}" transform="rotate(20 58 -158)"/>`;
+    else if(L.ear==='point')p+=`<path d="M-76 -128 L-62 -196 L-24 -160z" fill="${L.l}"/><path d="M76 -128 L62 -196 L24 -160z" fill="${L.l}"/>`;
+    else p+=`<ellipse cx="-34" cy="-196" rx="15" ry="42" fill="${L.l}" transform="rotate(-12 -34 -196)"/><ellipse cx="34" cy="-196" rx="15" ry="42" fill="${L.l}" transform="rotate(12 34 -196)"/>`}
+  p+=`<ellipse cx="0" cy="-90" rx="92" ry="86" fill="${L.b}"/><ellipse cx="0" cy="-66" rx="56" ry="46" fill="${L.bl}"/>`;
+  p+='<path d="M0 -176 q-4 -22 10 -34 q6 20 -10 34z" fill="#51cf66"/><path d="M0 -176 q-18 -10 -26 -2 q12 10 26 2z" fill="#40c057"/>';
+  if(md==='happy')p+='<path d="M-44 -112 q12 -16 24 0 M20 -112 q12 -16 24 0" fill="none" stroke="#3b2a20" stroke-width="6" stroke-linecap="round"/><path d="M-18 -88 q18 18 36 0" fill="#e8590c" stroke="#3b2a20" stroke-width="4"/>';
+  else if(md==='hungry')p+='<circle cx="-32" cy="-112" r="10" fill="#3b2a20"/><circle cx="32" cy="-112" r="10" fill="#3b2a20"/><path d="M-14 -84 q7 -6 14 0 q7 6 14 0" fill="none" stroke="#3b2a20" stroke-width="4" stroke-linecap="round"/><path d="M62 -140 q6 12 0 18 q-6 -6 0 -18z" fill="#74c0fc"/>';
+  else p+='<circle cx="-32" cy="-112" r="11" fill="#3b2a20"/><circle cx="32" cy="-112" r="11" fill="#3b2a20"/><circle cx="-28" cy="-116" r="4" fill="#fff"/><circle cx="36" cy="-116" r="4" fill="#fff"/><path d="M-12 -88 q12 10 24 0" fill="none" stroke="#3b2a20" stroke-width="4" stroke-linecap="round"/>';
+  p+='<ellipse cx="-58" cy="-92" rx="14" ry="8" fill="#ff8787" opacity=".6"/><ellipse cx="58" cy="-92" rx="14" ry="8" fill="#ff8787" opacity=".6"/>';
+  p+=`<ellipse cx="-86" cy="-74" rx="16" ry="24" fill="${L.l}" transform="rotate(30 -86 -74)"/><ellipse cx="86" cy="-74" rx="16" ry="24" fill="${L.l}" transform="rotate(-30 86 -74)"/>`;
+  if(cols.length)p+=`<g transform="translate(-56 -150) rotate(-15)"><path d="M0 0 l-24 -15 v30z M0 0 l24 -15 v30z" fill="${cols[0]}" stroke="#fff" stroke-width="2"/><circle r="8" fill="${cols[0]}" stroke="#fff" stroke-width="2"/></g>`;
+  if(cols.length>=5)p+='<path d="M-30 -168 l8 -30 l14 18 l8 -24 l8 24 l14 -18 l8 30z" fill="#fcc419" stroke="#e67700" stroke-width="3" stroke-linejoin="round"/>';
+  return p;
+}
+function petSVG(w,cols,md,treat){
+  const st=stageIx(w),L=LOOKS[LK()];let g='<rect x="0" y="0" width="400" height="290" style="fill:light-dark(#fff1e0,#2a2233)"/><rect x="0" y="212" width="400" height="78" style="fill:light-dark(#f4d6b8,#3b3046)"/><ellipse cx="200" cy="250" rx="130" ry="22" style="fill:light-dark(#e8a0a0,#5a3d5e)" opacity=".55"/><rect x="286" y="34" width="78" height="64" rx="8" fill="#bfe3f5" stroke="#c49a6c" stroke-width="5"/><line x1="325" y1="34" x2="325" y2="98" stroke="#c49a6c" stroke-width="4"/>';
+  const fx=[52,348,22,378];FR().slice(-4).forEach((f,i)=>{g+=`<ellipse cx="${fx[i]}" cy="270" rx="26" ry="5" fill="rgba(0,0,0,.12)"/><g transform="translate(${fx[i]} 270) scale(.3)">${creature(5,'happy',[],LOOKS[f.k%LOOKS.length])}</g>`});
+  g+='<ellipse cx="200" cy="252" rx="70" ry="10" fill="rgba(0,0,0,.15)"/>';
+  if(st<=1){
+    g+=`<g class="pb wob"><ellipse cx="200" cy="186" rx="54" ry="68" fill="#fffaf0" stroke="${L.l}" stroke-width="3"/><circle cx="178" cy="160" r="9" fill="${L.b}"/><circle cx="218" cy="200" r="12" fill="${L.b}"/><circle cx="214" cy="146" r="6" fill="#b2f2bb"/><circle cx="182" cy="216" r="7" fill="#ffec99"/>`;
+    if(st===1)g+='<path d="M150 182 l14 -10 l12 12 l14 -12 l12 12 l14 -12 l12 10 l14 -8 l10 6" fill="none" stroke="#8a6a3c" stroke-width="3" stroke-linejoin="round"/>';
+    g+='</g>';
+  }else g+=`<g class="pb"><g transform="translate(200 248) scale(${[0,0,.55,.7,.8,.88][st]})">${creature(st,md,cols,L)}</g></g>`;
+  if(treat)g+='<path d="M92 96 c-8 -14 -28 -6 -18 10 l18 16 l18 -16 c10 -16 -10 -24 -18 -10z" fill="#ff6b9a"/><path d="M308 150 c-6 -10 -20 -4 -13 7 l13 11 l13 -11 c7 -11 -7 -17 -13 -7z" fill="#ff6b9a"/>';
+  return `<svg viewBox="0 0 400 290" role="img" aria-label="ペット">${g}</svg>`;
+}
+const TALK={happy:['きょうも いっしょに がんばったね！','ごはん おいしかった！','つぎの 問題も たのしみ！'],normal:['きょうの 3問、やってみよう！','おなかが すいてきたかも'],hungry:['おなか すいたよ…','問題を といて ごはん ちょうだい']};
+
+/* ---------- 共通：えらぶ問題 ---------- */
+function opts3(ans,cands){const s=[ans];for(const c of cands){if(c>0&&Number.isInteger(c)&&!s.includes(c))s.push(c);if(s.length===3)break}let k=1;while(s.length<3){if(!s.includes(ans+k))s.push(ans+k);k++}return shuf(s)}
+function choice(ctx,qText,options,ans,hint,expl,fmt){
+  fmt=fmt||(v=>v);
+  ctx.q(qText+'<br><small>こたえを えらんでね。</small>');
+  ctx.stage(`<div class="opts">${options.map(o=>`<button class="b" data-v="${o}">${fmt(o)}</button>`).join('')}</div>`);
+  ctx.fb('ヒントは まちがえたら出るよ。絵で考えたことを 思い出そう。');
+  ctx.el.querySelectorAll('.opts .b').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.v===ans){ctx.el.querySelectorAll('.opts .b').forEach(x=>x.disabled=x!==b);b.classList.add('main');ctx.done(expl)}
+    else{ctx.miss();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');b.disabled=true;ctx.fb('<b>おしい！</b> '+hint)}
+  });
+}
+
+/* ---------- つるかめ算 ---------- */
+const crane='<svg viewBox="0 0 60 60"><path d="M30 34 q-14 -2 -18 -10 q10 2 18 0z" fill="#dee2e6"/><ellipse cx="30" cy="32" rx="13" ry="9" fill="#fff" stroke="#495057" stroke-width="1.5"/><path d="M38 28 q6 -12 4 -20" stroke="#495057" stroke-width="2.5" fill="none"/><circle cx="42" cy="8" r="4" fill="#fff" stroke="#495057" stroke-width="1.5"/><circle cx="42" cy="6" r="2" fill="#e03131"/><path d="M46 8 l6 2" stroke="#e8b100" stroke-width="2"/><path d="M26 40 v14 M34 40 v14" stroke="#495057" stroke-width="2.5"/></svg>';
+const turtle='<svg viewBox="0 0 60 60"><path d="M12 44 l-4 8 M22 46 l-2 8 M38 46 l2 8 M48 44 l4 8" stroke="#2b8a3e" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="36" r="6" fill="#69db7c"/><path d="M8 42 q22 -34 44 0z" fill="#2f9e44" stroke="#1b5e20" stroke-width="1.5"/><path d="M20 40 l10 -14 l10 14" stroke="#b2f2bb" stroke-width="2" fill="none"/></svg>';
+function turuPlay(ctx,n){
+  const t=R(1,n-1),target=2*n+2*t,max=4*n;let k=Array(n).fill(false),fin=false;
+  ctx.q(`つると かめが あわせて <b>${n}ひき</b>。足は ぜんぶで <b>${target}本</b>。<br>いまは ぜんぶ つる。タップして かめに かえて、足を ${target}本に しよう。`);
+  const draw=()=>{const cur=k.reduce((s,v)=>s+(v?4:2),0);
+    ctx.stage(`<div class="bar"><span>目標の足</span><div class="t"><div class="f" style="width:${target/max*100}%;background:#868e96"></div></div><span>${target}本</span></div>
+<div class="bar"><span>いまの足</span><div class="t"><div class="f" style="width:${cur/max*100}%;background:${cur>target?'var(--ng)':cur===target?'var(--ok)':'var(--turu)'}"></div></div><span>${cur}本</span></div>
+<div class="zoo">${k.map((v,i)=>`<button class="ani ${v?'k':''}" data-i="${i}" aria-label="${v?'かめ':'つる'}">${v?turtle:crane}</button>`).join('')}</div>`);
+    ctx.el.querySelectorAll('.ani').forEach(b=>b.onclick=()=>{if(fin)return;k[+b.dataset.i]=!k[+b.dataset.i];draw()});
+    const kc=k.filter(Boolean).length;
+    if(cur===target&&!fin){fin=true;ctx.done(`<b>ぜんぶ つるなら 足は ${2*n}本</b>（${n}×2）。かめに 1ぴき かえるたびに 足は <b>2本ふえた</b>ね。<br>足りなかったのは ${target}−${2*n}＝${target-2*n}本。だから かめは ${target-2*n}÷2＝<b>${t}ひき</b>、つるは ${n-t}わ。`)}
+    else if(!fin)ctx.fb(cur>target?'足が 多すぎるよ。かめを つるに もどそう。':`かめ ${kc}ひき。かめを 1ぴき ふやすと 足は 何本 ふえるかな？`);
+  };draw();
+}
+function turuChoice(ctx){const n=R(15,24),t=R(4,n-4),L=2*n+2*t;
+  choice(ctx,`つると かめが あわせて <b>${n}ひき</b>、足は ぜんぶで <b>${L}本</b>。かめは 何びき？`,opts3(t,[n-t,(L-2*n),t+1]),t,`ぜんぶ つるだったら 足は ${n}×2＝${2*n}本。足りない分を、かめ1ぴきで 2本ずつ うめるよ。`,`ぜんぶ つるだと ${2*n}本。足りないのは ${L}−${2*n}＝${L-2*n}本。かめ1ぴきで 2本ふえるので ${L-2*n}÷2＝<b>${t}ひき</b>。`,v=>v+'ひき')}
+
+/* ---------- 植木算 ---------- */
+const treeAt=(x,y)=>`<g transform="translate(${x} ${y})" pointer-events="none"><rect x="-3" y="-18" width="6" height="18" fill="#8a5a33"/><circle cy="-26" r="13" fill="#2f9e44"/></g>`;
+const houseAt=(x,y)=>`<g transform="translate(${x} ${y})" pointer-events="none"><rect x="-14" y="-24" width="28" height="22" fill="#ffe8cc" stroke="#d9480f" stroke-width="2"/><path d="M-18 -24 L0 -40 L18 -24z" fill="#d9480f"/></g>`;
+function uekiPlay(ctx,mode){
+  const m=R(4,6),d=[2,3,4,5][R(0,3)],L=m*d;const ring=mode==='ring';
+  const N=ring?m:m+1;const allowed=i=>mode==='none'?(i>0&&i<m):true;let p=Array(N).fill(false),fin=false;
+  ctx.q(mode==='both'?`長さ <b>${L}m</b> の道に、<b>${d}m</b> おきに 木を植えるよ。<b>両はしにも</b> 植える。○をタップして 植えよう。`:
+        mode==='none'?`長さ <b>${L}m</b> の道の 両はしには 家がある。家の前には 植えないで、<b>${d}m</b> おきに 木を植えよう。`:
+        `まわりが <b>${L}m</b> の 池のまわりに、<b>${d}m</b> おきに 木を植えよう。`);
+  const pos=i=>ring?[170+Math.cos(i/m*2*Math.PI-Math.PI/2)*95,125+Math.sin(i/m*2*Math.PI-Math.PI/2)*80]:[30+i*(280/m),110];
+  const draw=()=>{let g='';
+    if(ring){g+='<ellipse cx="170" cy="125" rx="95" ry="80" fill="none" stroke="#c8a97e" stroke-width="10"/><ellipse cx="170" cy="125" rx="70" ry="56" fill="#74c0fc"/>';
+      for(let i=0;i<m;i++){const a=(i+.5)/m*2*Math.PI-Math.PI/2;g+=`<text x="${170+Math.cos(a)*118}" y="${130+Math.sin(a)*100}" font-size="13" text-anchor="middle" fill="currentColor">${d}m</text>`}}
+    else{g+='<rect x="20" y="104" width="300" height="12" rx="6" fill="#c8a97e"/>';for(let i=0;i<m;i++)g+=`<text x="${30+(i+.5)*(280/m)}" y="140" font-size="13" text-anchor="middle" fill="currentColor">${d}m</text>`}
+    for(let i=0;i<N;i++){const[x,y]=pos(i);
+      if(!allowed(i)){g+=houseAt(x,y-4);continue}
+      g+=`<circle class="spot" data-i="${i}" cx="${x}" cy="${y}" r="22" fill="transparent"/>`;
+      g+=p[i]?treeAt(x,y-4):`<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#2f9e44" stroke-width="3" stroke-dasharray="4 3" pointer-events="none"/>`}
+    const c=p.filter(Boolean).length;
+    ctx.stage(`<svg viewBox="0 0 340 ${ring?240:160}">${g}</svg><p class="tl">植えた木：${c}本</p>`);
+    ctx.el.querySelectorAll('.spot').forEach(s=>s.onclick=()=>{if(fin)return;p[+s.dataset.i]=!p[+s.dataset.i];draw()});
+    const all=p.every((v,i)=>v===allowed(i));
+    if(all&&!fin){fin=true;const k=mode==='both'?m+1:mode==='none'?m-1:m;
+      ctx.done(`<b>間（あいだ）は ${L}÷${d}＝${m}こ</b>。`+(mode==='both'?`両はしに 植えると、木は 間より <b>1本 多い</b>。${m}＋1＝<b>${k}本</b>。`:mode==='none'?`両はしに 植えないと、木は 間より <b>1本 少ない</b>。${m}−1＝<b>${k}本</b>。`:`池のまわりは はしが つながっているので、木と間は <b>同じ数</b>。<b>${k}本</b>。`))}
+    else if(!fin)ctx.fb('○を ぜんぶ うめよう。木と 木の「間」が いくつあるかも 数えてみてね。');
+  };draw();
+}
+function uekiChoice(ctx){const mode=['both','none','ring'][R(0,2)],m=R(10,20),d=[3,4,5,6][R(0,3)],L=m*d,k=mode==='both'?m+1:mode==='none'?m-1:m;
+  const t=mode==='both'?`長さ ${L}m の道に、${d}m おきに 木を植える。<b>両はしにも 植える</b>とき、木は 何本？`:mode==='none'?`長さ ${L}m の道に、${d}m おきに 木を植える。<b>両はしには 植えない</b>とき、木は 何本？`:`まわりが ${L}m の 池のまわりに、${d}m おきに 木を植える。木は 何本？`;
+  choice(ctx,t,opts3(k,[m-1,m,m+1]),k,`まず 間の数は ${L}÷${d}＝${m}こ。両はしが どうなっているか 思い出そう。`,`間は ${m}こ。`+(mode==='both'?'両はしに植えるので ＋1 で ':mode==='none'?'両はしに植えないので −1 で ':'池はつながっているので 同じ数で ')+`<b>${k}本</b>。`,v=>v+'本')}
+
+/* ---------- 暦算 ---------- */
+function koyomiPlay(ctx,n,steps,year){
+  const s0=R(0,6);let c=0,fin=false;const ans=(s0+n)%7;
+  ctx.q(year?`今年の たんじょう日は <b>${DAYS[s0]}曜日</b>。来年の たんじょう日（<b>365日後</b>）は 何曜日？<br><small>（うるう年ではないとするよ）ボタンで すすめて しらべよう。</small>`:`今日は <b>${DAYS[s0]}曜日</b>。<b>${n}日後</b>は 何曜日？ ボタンで すすめて しらべよう。`);
+  const draw=()=>{const cur=(s0+c)%7;let g='';
+    for(let i=0;i<7;i++){const a=i/7*2*Math.PI-Math.PI/2,x=170+Math.cos(a)*100,y=130+Math.sin(a)*100;
+      g+=`<circle cx="${x}" cy="${y}" r="${i===cur?30:24}" fill="${DCOL[i]}" ${i===cur?'stroke="#1d2a33" stroke-width="4"':''}/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${DAYS[i]}</text>`;
+      if(i===s0)g+=`<circle cx="${x}" cy="${y}" r="37" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/>`}
+    g+=`<text x="170" y="122" text-anchor="middle" font-size="16" fill="currentColor">すすんだ日</text><text x="170" y="156" text-anchor="middle" font-size="34" font-weight="900" fill="currentColor">${c}日</text><text x="170" y="178" text-anchor="middle" font-size="14" fill="currentColor">ひとまわり ${Math.floor(c/7)}回</text>`;
+    ctx.stage(`<svg viewBox="0 0 340 270">${g}</svg><p class="tl" style="margin:0">点線の ○ が スタート（${DAYS[s0]}曜日）</p><div class="btns">${steps.map(v=>`<button class="b main" data-v="${v}">＋${v===1?'1日':v===7?'1週間（7日）':v/7+'週間（'+v+'日）'}</button>`).join('')}<button class="b" data-v="-1">−1日</button></div>`);
+    ctx.el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(fin)return;c=Math.max(0,c+ +b.dataset.v);draw()});
+    if(c===n&&!fin){fin=true;const q=Math.floor(n/7),r=n%7;
+      ctx.done(year?`<b>365日 ＝ 7日×52 と 1日</b>。7日ごとに 同じ曜日に もどるので、1年たつと 曜日は <b>1つだけ ずれる</b>。<br>${DAYS[s0]}曜日 の 1つ先で <b>${DAYS[ans]}曜日</b>。`:`7日 すすむと <b>同じ色に もどってくる</b>ね。<br>${n}日 ＝ 7日×${q} と <b>${r}日</b>。だから ${r}つ すすめるだけで わかる → <b>${DAYS[ans]}曜日</b>。`)}
+    else if(!fin)ctx.fb(c>n?'すぎちゃった。−1日で もどろう。':`あと ${n-c}日。「1週間」を つかうと 色は どうなる？`);
+  };draw();
+}
+function koyomiChoice(ctx){const s0=R(0,6),n=R(50,120),a=(s0+n)%7;
+  choice(ctx,`今日は <b>${DAYS[s0]}曜日</b>。<b>${n}日後</b>は 何曜日？`,shuf([a,(a+1)%7,(a+6)%7]),a,`7日で ひとまわり。${n}を 7で わった あまりだけ すすめよう。`,`${n}÷7＝${Math.floor(n/7)} あまり ${n%7}。${DAYS[s0]}曜日から ${n%7}つ すすめて <b>${DAYS[a]}曜日</b>。`,v=>DAYS[v]+'曜')}
+
+/* ---------- 和差算 ---------- */
+function tape(len,shown,color,max){let h='';for(let i=0;i<max;i++)h+=i<len?`<i class="${i>=shown?'cut':''}" style="width:${100/max}%;background:${color}"></i>`:'';return `<div class="tape">${h}</div>`}
+function wasaPlay(ctx,grow){
+  const s=R(3,7),d=R(2,4),b=s+d,T=s+b,max=b+3;let v=grow?s:b,fin=false;
+  ctx.q(grow?`赤と青の テープ。<b>あわせて ${T}cm</b>、赤のほうが <b>${d}cm 長い</b>。<br>こんどは 青を <b>のばして</b>、赤と 同じ長さに しよう。`:`赤と青の テープ。<b>あわせて ${T}cm</b>、赤のほうが <b>${d}cm 長い</b>。<br>つまみを動かして 赤の <b>はみ出た ところを 切り</b>、2本を そろえよう。`);
+  const draw=()=>{
+    const red=grow?tape(b,b,'#f06548',max):tape(b,v,'#f06548',max),blue=grow?tape(v,v,'#4dabf7',max):tape(s,s,'#4dabf7',max);
+    const sum=grow?b+v:v+s;
+    const st=ctx.el.querySelector('#wz');
+    if(!st){ctx.stage(`<div class="tl">赤</div><div id="wr"></div><div class="tl">青</div><div id="wb"></div><input type="range" id="wg" min="1" max="${max}" value="${v}" aria-label="${grow?'青をのばす':'赤を切る'}"><p class="tl" id="wz"></p>`);
+      ctx.el.querySelector('#wg').oninput=e=>{if(fin)return;v=+e.target.value;draw()}}
+    ctx.el.querySelector('#wr').innerHTML=red;ctx.el.querySelector('#wb').innerHTML=blue;
+    ctx.el.querySelector('#wz').textContent=`2本の 長さの 合計：${sum}cm`;
+    const goal=grow?b:s;
+    if(v===goal&&!fin){fin=true;ctx.el.querySelector('#wg').disabled=true;
+      ctx.done(grow?`青に 足りない <b>${d}cm を 足す</b>と、赤が 2本 あるのと 同じ。合計は ${T}＋${d}＝${T+d}cm。<br>赤は ${T+d}÷2＝<b>${b}cm</b>、青は ${b}−${d}＝${s}cm。`:`はみ出た <b>${d}cm を 切る</b>と、青が 2本 あるのと 同じ。合計は ${T}−${d}＝${T-d}cm。<br>青は ${T-d}÷2＝<b>${s}cm</b>、赤は ${s}＋${d}＝${b}cm。`)}
+    else if(!fin)ctx.fb(grow?(v>b?'のばしすぎ。少し もどそう。':'青の 右はしを 赤の 右はしに あわせよう。'):(v<s?'切りすぎ。少し もどそう。':'赤の 右はしを 青の 右はしに あわせよう。'));
+  };draw();
+}
+function wasaChoice(ctx){const s=R(15,40),d=R(4,12),b=s+d,T=s+b,small=Math.random()<.5;const a=small?s:b;
+  choice(ctx,`大きい数と 小さい数が ある。<b>あわせて ${T}</b>、<b>ちがいは ${d}</b>。${small?'小さい':'大きい'}ほうの 数は？`,opts3(a,[small?b:s,Math.floor(T/2),a+d]),a,small?'大きいほうの はみ出た分（ちがい）を 切ると、小さい数が 2つ分になるよ。':'小さいほうに ちがいを 足すと、大きい数が 2つ分になるよ。',small?`(${T}−${d})÷2＝<b>${s}</b>。`:`(${T}＋${d})÷2＝<b>${b}</b>。`)}
+
+/* ---------- 旅人算 ---------- */
+const walker=(x,y,c,t,ly=-48)=>`<g transform="translate(${x} ${y})"><circle cy="-30" r="10" fill="${c}"/><rect x="-8" y="-20" width="16" height="20" rx="6" fill="${c}"/><text y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${t}</text></g>`;
+function tabiPlay(ctx,chase){
+  let a,b,t,D;if(chase){a=R(7,9)*10;b=R(4,6)*10;t=R(3,5);D=(a-b)*t}else{a=R(5,8)*10;b=R(3,6)*10;t=R(3,5);D=(a+b)*t}
+  const total=chase?a*t:D;let m=0,fin=false,sh=[];
+  ctx.q(chase?`ひなさんが <b>${D}m 先</b>を 1分に <b>${b}m</b> で 歩いている。ゆうさんは 1分に <b>${a}m</b> で 追いかける。<br>「1分すすめる」を おして、何分で 追いつくか 見よう。`:`ゆうさんと ひなさんは <b>${D}m</b> はなれていて、向かい合って 歩く。ゆうさんは 1分に <b>${a}m</b>、ひなさんは 1分に <b>${b}m</b>。<br>「1分すすめる」を おして、何分で 出会うか 見よう。`);
+  const draw=()=>{const X=v=>20+v/total*300;const pa=a*m,pb=chase?D+b*m:D-b*m,gap=Math.abs(pb-pa);
+    let g=`<rect x="20" y="96" width="300" height="10" rx="5" fill="#c8a97e"/>`;
+    g+=`<line x1="${X(Math.min(pa,pb))}" y1="122" x2="${X(Math.max(pa,pb))}" y2="122" stroke="#f59f00" stroke-width="8" stroke-linecap="round"/>`;
+    g+=`<text x="170" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">あいだ ${gap}m</text>`;
+    g+=walker(X(pb),96,'#e64980','ひな',Math.abs(X(pb)-X(pa))<34?-66:-48)+walker(X(pa),96,'#1f7fd1','ゆう');
+    ctx.stage(`<svg viewBox="0 0 340 160">${g}</svg><p class="tl">${m}分 たった</p><div class="blocks">${sh.map(v=>`<span>${v}m ちぢんだ</span>`).join('')}</div><div class="btns"><button class="b main" id="tg">1分すすめる</button><button class="b" id="tr">はじめから</button></div>`);
+    ctx.el.querySelector('#tg').disabled=fin;
+    ctx.el.querySelector('#tg').onclick=()=>{if(fin)return;m++;sh.push(chase?a-b:a+b);draw()};
+    ctx.el.querySelector('#tr').onclick=()=>{if(fin)return;m=0;sh=[];draw()};
+    if(gap===0&&!fin){fin=true;ctx.el.querySelector('#tg').disabled=true;
+      ctx.done(chase?`1分ごとに あいだは ${a}−${b}＝<b>${a-b}m</b> ずつ ちぢんだ。<br>${D}÷${a-b}＝<b>${t}分</b>で 追いつく。`:`1分ごとに あいだは ${a}＋${b}＝<b>${a+b}m</b> ずつ ちぢんだ。<br>${D}÷${a+b}＝<b>${t}分</b>で 出会う。`)}
+    else if(!fin)ctx.fb(m===0?'おしてみよう。オレンジの線（あいだ）が どう 変わるかな？':`1分で あいだは ${chase?a-b:a+b}m ちぢむね。`);
+  };draw();
+}
+function tabiChoice(ctx){const chase=Math.random()<.5;let a,b,t,D;
+  if(chase){a=R(7,12)*10;b=R(3,6)*10;t=R(4,9);D=(a-b)*t}else{a=R(5,9)*10;b=R(4,8)*10;t=R(4,9);D=(a+b)*t}
+  const wrong=chase?D/(a+b):D/(a-b);
+  choice(ctx,chase?`${D}m 先を 1分に ${b}m で 歩く人を、1分に ${a}m で 追いかける。何分で 追いつく？`:`${D}m はなれた 2人が 向かい合って 歩く。1分に ${a}m と ${b}m。何分で 出会う？`,opts3(t,[wrong,t+1,t-1]),t,chase?'同じ向きに歩くときは、1分で 速さの「ちがい」だけ ちぢむよ。':'向かい合うときは、1分で 2人の速さを「たした」分 ちぢむよ。',chase?`1分で ${a}−${b}＝${a-b}m ちぢむ。${D}÷${a-b}＝<b>${t}分</b>。`:`1分で ${a}＋${b}＝${a+b}m ちぢむ。${D}÷${a+b}＝<b>${t}分</b>。`,v=>v+'分')}
+
+/* ---------- 共通：数字を入力する ---------- */
+function ask(ctx,label,ans,hint,cb,unit){
+  unit=unit||'';let v='';const el=ctx.el.querySelector('#kp'),dn=ctx.el.querySelector('#kd');
+  const draw=(bad)=>{el.innerHTML=`<div class="kpq">${label}</div><div class="kpd ${bad?'shake':''}"><span>${v||'　'}</span> ${unit}</div><div class="keys">${[1,2,3,4,5,6,7,8,9,'けす',0,'こたえる'].map(k=>`<button class="b ${k==='こたえる'?'main':''}" data-k="${k}">${k}</button>`).join('')}</div>`;
+    el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+      if(k==='けす')v=v.slice(0,-1);
+      else if(k==='こたえる'){if(!v)return;
+        if(+v===ans){el.innerHTML='';dn.insertAdjacentHTML('beforeend',`<div class="kok">${label}　<b>${ans}${unit}</b> ○</div>`);cb();return}
+        ctx.miss();ctx.fb('<b>ちがうよ。</b>'+hint);v='';draw(true);return}
+      else if(v.length<6)v+=k;draw()})};
+  draw();el.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+/* 名前を 長い順（多い順）に タップする */
+function orderPick(ctx,label,names,correct,hint,cb){
+  let pick=[];const el=ctx.el.querySelector('#kp');
+  const draw=()=>{el.innerHTML=`<div class="kpq">${label}</div><div class="btns">${names.map(n=>`<button class="b ${pick.includes(n)?'main':''}" data-n="${n}">${pick.includes(n)?(pick.indexOf(n)+1)+'. ':''}${n}</button>`).join('')}</div>`;
+    el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=b.dataset.n;if(pick.includes(n))return;pick.push(n);
+      if(pick.length===correct.length){if(pick.join()===correct.join()){el.innerHTML='';ctx.el.querySelector('#kd').insertAdjacentHTML('beforeend',`<div class="kok">${label}　<b>${correct.join(' → ')}</b> ○</div>`);cb();return}
+        ctx.miss();ctx.fb('<b>ちがうよ。</b>'+hint);pick=[]}
+      draw()})};draw();
+}
+
+/* ---------- 数列の何番目（優先1） ---------- */
+function seqAD(){let a,d;do{a=R(2,15);d=R(2,6)}while(a===11&&d===3);return[a,d]}
+const seqTable=cols=>`<div class="scroll"><table class="st"><tr><th>番目</th>${cols.map(c=>`<td>${c.n}</td>`).join('')}</tr><tr class="hl"><th>足した回数</th>${cols.map(c=>`<td>${c.k}</td>`).join('')}</tr><tr><th>数</th>${cols.map(c=>`<td>${c.v}</td>`).join('')}</tr></table></div>`;
+function sqPlant(ctx){
+  const[a,d]=seqAD(),N=R(5,7);let c=1,fin=false;
+  ctx.q(`さいしょの 木に <b>${a}</b> と 書いた。つぎの 木に うつるたびに <b>${d}ずつ ふえる</b>よ。<b>${N}番目</b>の 木まで 植えよう。`);
+  const draw=()=>{const X=i=>30+i*(280/(N-1));let g='<rect x="20" y="104" width="300" height="10" rx="5" fill="#c8a97e"/>';
+    for(let i=0;i<N;i++){if(i<c){g+=treeAt(X(i),104)+`<text x="${X(i)}" y="62" text-anchor="middle" font-size="15" font-weight="900" fill="currentColor">${a+d*i}</text>`;
+        if(i>0)g+=`<text x="${(X(i)+X(i-1))/2}" y="138" text-anchor="middle" font-size="14" fill="#e8590c" font-weight="900">+${d}</text>`}
+      else g+=`<circle cx="${X(i)}" cy="98" r="8" fill="none" stroke="#2f9e44" stroke-width="2" stroke-dasharray="3 3"/>`;
+      g+=`<text x="${X(i)}" y="30" text-anchor="middle" font-size="12" fill="currentColor">${i+1}番目</text>`}
+    ctx.stage(`<svg viewBox="0 0 340 150">${g}</svg>${seqTable(Array.from({length:c},(_,i)=>({n:i+1,k:i+'回',v:a+d*i})))}<div class="btns"><button class="b main" id="pl" ${c>=N?'disabled':''}>＋${d} して つぎの木を 植える</button></div>`);
+    ctx.el.querySelector('#pl').onclick=()=>{if(c<N){c++;draw()}};
+    if(c===N&&!fin){fin=true;ctx.fb(`${N}番目まで 植えたね。表の 黄色い行「足した回数」を 見てみよう。`);
+      ask(ctx,`${N}番目の数まで、＋${d}を 何回 足した？`,N-1,'表の「足した回数」の行を 見よう。木と木の「間」の数と 同じだよ。',()=>ctx.done(`木が ${N}本 のとき、間は ${N-1}こ（植木算と同じ）。<br>数列も <b>${N}番目は ＋${d}を ${N-1}回</b> 足した数。<br>${a}＋${d}×${N-1}＝<b>${a+d*(N-1)}</b>`),'回')}
+    else if(!fin)ctx.fb('ボタンを おして 木を ふやそう。');
+  };draw();
+}
+function sqNth(ctx,bare){
+  const[a,d]=seqAD(),N=R(12,25),last=a+d*(N-1);
+  const ex=`足す回数は <b>${N}−1＝${N-1}回</b>（木と間の「間」と同じ）。<br>${a}＋${d}×${N-1}＝<b>${last}</b>`;
+  ctx.q(`${a}, ${a+d}, ${a+2*d}, ${a+3*d}, … と ${d}ずつ ふえる 数の ならび。<b>${N}番目</b>の 数は？`);
+  if(bare){ctx.stage('<p>ヒントなしで やってみよう。紙に 表を かいても いいよ。</p>');ask(ctx,`${N}番目の数`,last,`${N}番目は ＋${d}を ${N}−1＝${N-1}回 足すよ。`,()=>ctx.done(ex));return}
+  ctx.stage(seqTable([{n:1,k:'0回',v:a},{n:2,k:'1回',v:a+d},{n:3,k:'2回',v:a+2*d},{n:'…',k:'…',v:'…'},{n:N,k:'？',v:'？'}]));
+  ask(ctx,`${N}番目までに ＋${d}を 何回 足す？`,N-1,'1番目は 0回、2番目は 1回、3番目は 2回…。番目より 1つ 少ないね。',
+    ()=>ask(ctx,`${N}番目の 数は？`,last,`${a}に ${d}を ${N-1}回 足そう。${a}＋${d}×${N-1}`,()=>ctx.done(ex)),'回');
+}
+function sqWhich(ctx,bare){
+  const[a,d]=seqAD(),k=R(12,25),V=a+d*(k-1);
+  const ex=`(${V}−${a})÷${d}＝${k-1}。これは <b>足した回数</b>。<br>番目は 足した回数より 1つ 多いので ${k-1}＋1＝<b>${k}番目</b>。`;
+  ctx.q(`${a}, ${a+d}, ${a+2*d}, ${a+3*d}, … と ${d}ずつ ふえる 数の ならび。<b>${V}</b> は 何番目？`);
+  if(bare){ctx.stage('<p>ヒントなしで やってみよう。さいごに「＋1」を わすれていないか たしかめよう。</p>');ask(ctx,`${V} は 何番目？`,k,`${V}−${a} を ${d}で わると 足した回数。番目は それより 1つ 多いよ。`,()=>ctx.done(ex),'番目');return}
+  ctx.stage(seqTable([{n:1,k:'0回',v:a},{n:2,k:'1回',v:a+d},{n:3,k:'2回',v:a+2*d},{n:'…',k:'…',v:'…'},{n:'？',k:'？',v:V}]));
+  ask(ctx,`${V} に なるまで ＋${d}を 何回 足した？`,k-1,`${V}−${a}＝${V-a}。これを ${d}で わると 足した回数。`,
+    ()=>ask(ctx,`${V} は 何番目？`,k,'足した回数は「間」の数。番目は「木」の数で、間より 1つ 多いよ。',()=>ctx.done(ex),'番目'),'回');
+}
+function sqSum(ctx,bare){
+  const a=R(1,6),d=R(1,4),N=bare?R(10,20):R(5,8),L=a+d*(N-1),sum=(a+L)*N/2;
+  const ex=`さかさに して のせると、どの列も ${a}＋${L}＝${a+L}。それが ${N}列で ${(a+L)*N}。これは 2つ分 なので ÷2 して <b>${sum}</b>。`;
+  ctx.q(`${a}, ${a+d}, ${a+2*d}, … と ${d}ずつ ふえる 数の ならび。<b>1番目から ${N}番目まで ぜんぶ たすと</b>？`);
+  if(bare){ctx.stage('<p>ヒントなしで やってみよう。まず さいごの 数を 出そう。</p>');ask(ctx,`${N}番目の 数`,L,`${a}＋${d}×${N-1}`,()=>ask(ctx,'ぜんぶ たすと',sum,`(さいしょ＋さいご)×${N}÷2`,()=>ctx.done(ex)));return}
+  let flip=false,started=false;
+  const draw=()=>{const u=200/(a+L),w=280/N;let g='';
+    for(let i=0;i<N;i++){const h=(a+d*i)*u,x=30+i*w;g+=`<rect x="${x+3}" y="${230-h}" width="${w-6}" height="${h}" fill="#0c8599" rx="3"/><text x="${x+w/2}" y="${226-h+ (h>22?18:-4)}" text-anchor="middle" font-size="13" font-weight="700" fill="${h>22?'#fff':'currentColor'}">${a+d*i}</text>`;
+      if(flip){const h2=(a+d*(N-1-i))*u;g+=`<rect x="${x+3}" y="${230-h-h2}" width="${w-6}" height="${h2}" fill="#fab005" rx="3"/><text x="${x+w/2}" y="${230-h-h2+16}" text-anchor="middle" font-size="13" font-weight="700" fill="#1d2a33">${a+d*(N-1-i)}</text>`}}
+    if(flip)g+=`<line x1="24" y1="30" x2="316" y2="30" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 4"/>`;
+    ctx.stage(`<svg viewBox="0 0 340 240">${g}</svg><div class="btns"><button class="b main" id="fl">${flip?'もとに もどす':'さかさに して 上に のせる'}</button></div>`);
+    ctx.el.querySelector('#fl').onclick=()=>{flip=!flip;draw();if(flip&&!started){started=true;
+      ctx.fb('どの列も 同じ高さに なったね！');
+      ask(ctx,'1列の 高さ（さいしょ＋さいご）は？',a+L,`いちばん左の列を 見よう。${a}＋${L}`,()=>ask(ctx,`1番目から ${N}番目までの 合計は？`,sum,`1列 ${a+L} が ${N}列で ${(a+L)*N}。それは 2つ分 だから 半分に しよう。`,()=>ctx.done(ex)))}};
+    if(!started)ctx.fb('ボタンを おして、同じ ならびを さかさに して のせてみよう。');
+  };draw();
+}
+function sqFinal(ctx){[c=>sqNth(c,true),c=>sqWhich(c,true),c=>sqSum(c,true)][R(0,2)](ctx)}
+
+/* ---------- 聞かれていることを読む（優先2） ---------- */
+const ITEMS=['りんご','みかん','メロン','もも','なし','ぶどう','バナナ','いちご'];
+function tagPick(ctx,label,tags,correct,hint,cb){const el=ctx.el.querySelector('#kp');
+  el.innerHTML=`<div class="kpq">${label}</div><div class="btns">${tags.map((t,i)=>`<button class="b" data-t="${i}">${t}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{if(+b.dataset.t===correct){el.innerHTML='';ctx.el.querySelector('#kd').insertAdjacentHTML('beforeend',`<div class="kok">${label}　<b>${tags[correct]}</b> ○</div>`);cb()}else{ctx.miss();b.disabled=true;ctx.fb('<b>ちがうよ。</b>'+hint)}})}
+function ydiff(ctx){
+  let X,Y,Z,px,py,dz,up,pz;do{[X,Y,Z]=shuf(ITEMS);px=R(10,25)*10;py=R(5,20)*10;dz=R(5,30)*10;up=Math.random()<.5||px-dz<30;pz=up?px+dz:px-dz}while(pz===py||pz===px);
+  const dir=up?'高い':'安い',ans=Math.abs(pz-py);
+  ctx.q(`${X}は ${px}円、${Y}は ${py}円です。${Z}は ${X}より ${dz}円 ${dir}です。${Z}と ${Y}の ねだんの ちがいは 何円ですか。`);
+  ctx.stage('<p>答える 前に、<b>さいごの 文</b>を ゆびで なぞって 読もう。何と 何を くらべるのかな？</p>');
+  let sel=[];const el=ctx.el.querySelector('#kp');
+  const draw=()=>{el.innerHTML=`<div class="kpq">くらべるのは どれと どれ？ 2つ タップ</div><div class="btns">${[X,Y,Z].map(n=>`<button class="b ${sel.includes(n)?'main':''}" data-n="${n}">${n}</button>`).join('')}</div>`;
+    el.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=b.dataset.n;if(sel.includes(n))return;sel.push(n);
+      if(sel.length===2){if(sel.includes(Z)&&sel.includes(Y)){el.innerHTML='';ctx.el.querySelector('#kd').insertAdjacentHTML('beforeend',`<div class="kok">くらべるのは　<b>${Z} と ${Y}</b> ○</div>`);
+          ask(ctx,`${Z}は 何円？`,pz,`${Z}は ${X}より ${dz}円 ${dir}。${up?'たす':'ひく'}よ。`,()=>ask(ctx,`${Z}と ${Y}の ちがいは？`,ans,`${Z} ${pz}円 と ${Y} ${py}円。大きいほうから 小さいほうを ひこう。`,()=>ctx.done(`${Z}は ${px}${up?'＋':'−'}${dz}＝${pz}円。<br>聞かれているのは <b>${Z}と ${Y}</b>の ちがい。${Math.max(pz,py)}−${Math.min(pz,py)}＝<b>${ans}円</b>。<br>${X}との ちがい（${dz}円）を 答えないように 気をつけよう。`),'円'),'円');return}
+        ctx.miss();ctx.fb('<b>ちがうよ。</b>さいごの 文を もう一度 読もう。「○○と △△の ちがい」の ○○と △△は？');sel=[]}
+      draw()})};draw();
+}
+function yamari(ctx){
+  let n,k;do{n=R(30,70);k=R(4,9)}while(n%k===0);const q=Math.floor(n/k),r=n%k,t=R(0,2);
+  const asks=['1人 何こずつ もらえますか。','あまりは 何こですか。','あと 何こ あれば、全員に もう1こずつ 配れますか。'],ans=[q,r,k-r][t];
+  ctx.q(`あめが ${n}こ あります。${k}人に 同じ数ずつ、できるだけ 多く 配ります。${asks[t]}`);
+  let left=n,each=0,fin=false;
+  const draw=()=>{ctx.stage(`<div class="plates">${Array.from({length:k},()=>`<div class="plate"><b>${each}</b>こ</div>`).join('')}</div><p class="tl">のこりの あめ：${left}こ</p><div class="dots">${'<i></i>'.repeat(left)}</div><div class="btns"><button class="b main" id="dl" ${left<k?'disabled':''}>1こずつ 配る（全員に）</button></div>`);
+    ctx.el.querySelector('#dl').onclick=()=>{if(left>=k){left-=k;each++;draw()}};
+    if(left<k&&!fin){fin=true;ctx.fb(`もう 全員には 配れないね。1人 ${each}こ、のこり ${left}こ。`);
+      tagPick(ctx,'聞かれているのは どれ？',['1人分の 数','あまり','たりない数'],t,'さいごの 文を もう一度 読もう。',()=>ask(ctx,'こたえ',ans,t===2?`あと何こで もう1周 配れるか。${k}人に 1こずつ には ${k}こ いる。のこりは ${r}こ。`:'配った 絵を 見よう。',()=>ctx.done(`${n}÷${k}＝${q} あまり ${r}。<br>`+[`1人分は <b>${q}こ</b>。`,`あまりは <b>${r}こ</b>。`,`もう1こずつ 配るには ${k}こ いる。あまりは ${r}こ なので、${k}−${r}＝<b>${k-r}こ</b> たりない。`][t]+'<br>答える 前に「何を 聞かれているか」を たしかめよう。'),'こ'))}
+    else if(!fin)ctx.fb('ボタンを おして 配ってみよう。');
+  };draw();
+}
+function ynear(ctx){
+  let cs,t,T,ab,be;
+  for(;;){cs=shuf([0,1,2,3,4,5,6,7,8,9]).slice(0,5).sort((x,y)=>x-y);const nz=cs.filter(x=>x>0);if(nz.length<2)continue;t=nz[R(1,nz.length-1)];T=t*10000;
+    const ps=[];const pr=(rest,cur)=>{if(!rest.length){if(cur[0]!==0)ps.push(+cur.join(''));return}rest.forEach((x,i)=>pr(rest.filter((_,j)=>j!==i),cur.concat(x)))};pr(cs,[]);
+    ab=Math.min(...ps.filter(p=>p>T));be=Math.max(...ps.filter(p=>p<T));if(ab-T!==T-be)break}
+  const close=ab-T<T-be?ab:be;
+  ctx.q(`${cs.join('、')} の 5まいの カードを ぜんぶ 使って 5けたの 数を 作ります。<b>${T}に いちばん 近い 数</b>は？`);
+  const rows={up:[],dn:[]},okr={up:false,dn:false};let act='up',fin=false;
+  const draw=()=>{const row=(k,lab)=>`<button class="crow ${act===k?'act':''} ${okr[k]?'ok':''}" data-r="${k}"><span class="tl">${lab}</span><span class="slots">${[0,1,2,3,4].map(i=>`<i>${rows[k][i]??''}</i>`).join('')}</span>${okr[k]?' ○':''}</button>`;
+    ctx.stage(`<p>${T}より <b>大きい</b> ほうと <b>小さい</b> ほうの 両方を 作って くらべよう。</p>${row('up',T+'より 大きくて いちばん近い')}${row('dn',T+'より 小さくて いちばん近い')}<div class="btns">${cs.map(c=>`<button class="b card" data-c="${c}" ${rows[act].includes(c)||okr[act]||fin?'disabled':''}>${c}</button>`).join('')}<button class="b" id="cl">けす</button></div>`);
+    ctx.el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{act=b.dataset.r;draw()});
+    ctx.el.querySelector('#cl').onclick=()=>{if(!okr[act]){rows[act]=[];draw()}};
+    ctx.el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const r=rows[act];r.push(+b.dataset.c);
+      if(r.length===5){const v=+r.join(''),goal=act==='up'?ab:be;
+        if(v===goal){okr[act]=true;if(!okr.up)act='up';else if(!okr.dn)act='dn'}
+        else{ctx.miss();ctx.fb('<b>おしい。</b>'+(act==='up'?`いちばん上の位を ${t}に して、のこりを できるだけ 小さく ならべよう。`:`いちばん上の位を ${t}より 1つ下の カードに して、のこりを できるだけ 大きく ならべよう。`));rows[act]=[]}}
+      draw();
+      if(okr.up&&okr.dn&&!fin){fin=true;ctx.fb(`両方 できた！ ${T}との ちがいを 計算して くらべよう。`);
+        tagPick(ctx,`${T}に 近いのは どっち？`,[String(ab),String(be)],close===ab?0:1,`${ab}−${T} と ${T}−${be} を くらべよう。`,()=>ctx.done(`大きいほう ${ab}（ちがい ${ab-T}）、小さいほう ${be}（ちがい ${T-be}）。近いのは <b>${close}</b>。<br>片方だけ 作って 答えず、<b>両がわを 作って くらべる</b>のが コツ。`))}});
+  };draw();
+}
+function ymix(ctx){[ydiff,yamari][R(0,1)](ctx)}
+
+/* ---------- 図形の性質（優先3） ---------- */
+const PT=(cx,cy,r,deg)=>[cx+r*Math.cos(deg*Math.PI/180),cy+r*Math.sin(deg*Math.PI/180)];
+function wedge(cx,cy,r,a1,a2,id,fill,lab){
+  const f=n=>n.toFixed(1),[x1,y1]=PT(cx,cy,r,a1),[x2,y2]=PT(cx,cy,r,a2),[h1,i1]=PT(cx,cy,r+22,a1),[h2,i2]=PT(cx,cy,r+22,a2),[lx,ly]=PT(cx,cy,r+15,(a1+a2)/2),lg=a2-a1>180?1:0;
+  return `<g ${id?`class="wg" data-w="${id}"`:''}>${id?`<path d="M${cx} ${cy} L${f(h1)} ${f(i1)} A${r+22} ${r+22} 0 ${lg} 1 ${f(h2)} ${f(i2)}Z" fill="transparent"/>`:''}<path d="M${cx} ${cy} L${f(x1)} ${f(y1)} A${r} ${r} 0 ${lg} 1 ${f(x2)} ${f(y2)}Z" fill="${fill}" stroke="${id?'#9c36b5':'none'}" stroke-width="${id?2:0}"/><text x="${f(lx)}" y="${f(ly+5)}" text-anchor="middle" font-size="15" font-weight="900" fill="currentColor" pointer-events="none">${lab}</text></g>`}
+function tapWedge(ctx,ok,hint,cb){let fin=false;ctx.el.querySelectorAll('.wg').forEach(g=>g.onclick=()=>{if(fin)return;
+  if(g.dataset.w===ok){fin=true;g.querySelector('path:last-of-type').setAttribute('fill','rgba(232,89,12,.45)');cb()}else{ctx.miss();ctx.fb('<b>ちがうよ。</b>'+hint)}})}
+function zfold(ctx){
+  const a=R(50,72),P=[170,50],u=[Math.cos(a*Math.PI/180),Math.sin(a*Math.PI/180)],tF=160/u[1],F=[P[0]+u[0]*tF,210];
+  const refl=([x,y])=>{const vx=x-P[0],vy=y-P[1],d=vx*u[0]+vy*u[1];return[P[0]+2*d*u[0]-vx,P[1]+2*d*u[1]-vy]};
+  const right=[P,[330,50],[330,210],F],flap=right.map(refl),pl=ps=>ps.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ');
+  ctx.q(`長方形の 紙テープを 点線で 折り返したよ。<b>${a}°</b> と <b>同じ大きさの 角</b>を タップしよう。`);
+  let g=`<rect x="10" y="50" width="320" height="160" fill="#fff4d6" stroke="#c8a97e" stroke-width="2"/><polygon points="${pl(right)}" style="fill:var(--card)" stroke="#c8a97e" stroke-dasharray="5 4"/><polygon points="${pl(flap)}" fill="#ffd8a8" stroke="#e8590c" stroke-width="2" opacity=".95"/><line x1="${P[0]}" y1="${P[1]}" x2="${F[0].toFixed(1)}" y2="210" stroke="#e03131" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  g+=wedge(P[0],P[1],34,0,a,'','rgba(250,176,5,.6)',a+'°')+wedge(P[0],P[1],34,a,2*a,'s','rgba(156,54,181,.15)','●')+wedge(P[0],P[1],30,2*a,180,'x','rgba(156,54,181,.15)','x');
+  ctx.stage(`<svg viewBox="0 0 340 260">${g}</svg><p class="tl">オレンジが 折り返した ところ。点線の 四角は 折る前に 紙が あった ところ。</p>`);
+  ctx.fb('折る前と 後で ぴったり 重なる 角は どれかな？');
+  tapWedge(ctx,'s','折る前と 後で ぴったり 重なる 角を さがそう。x ではないよ。',()=>{ctx.fb(`● も ${a}°。折り返すと 角は 重なるので 同じ大きさ。`);
+    ask(ctx,'x は 何度？',180-2*a,`上の辺は 一直線で 180°。${a}° が 2つ分を ひこう。`,()=>ctx.done(`折り返すと 重なる角は 同じ大きさ。だから ${a}°が 2つ。<br>一直線は 180° なので x＝180−${a}×2＝<b>${180-2*a}°</b>`),'°')});
+}
+function zpara(ctx){
+  const th=R(35,75),P=[130,60],Q=[130+120/Math.tan(th*Math.PI/180),180],ux=Math.cos(th*Math.PI/180),uy=Math.sin(th*Math.PI/180);
+  ctx.q(`2本の 直線は 平行。<b>${th}°</b> と <b>同じ大きさの 角</b>を タップしよう。`);
+  let g=`<line x1="10" y1="60" x2="330" y2="60" stroke="currentColor" stroke-width="2.5"/><line x1="10" y1="180" x2="330" y2="180" stroke="currentColor" stroke-width="2.5"/><text x="320" y="52" font-size="13" text-anchor="end" fill="currentColor">平行</text>`;
+  g+=`<line x1="${(P[0]-ux*40).toFixed(1)}" y1="${(P[1]-uy*40).toFixed(1)}" x2="${(Q[0]+ux*40).toFixed(1)}" y2="${(Q[1]+uy*40).toFixed(1)}" stroke="currentColor" stroke-width="2.5"/>`;
+  g+=wedge(P[0],P[1],30,0,th,'','rgba(250,176,5,.6)',th+'°')+wedge(P[0],P[1],26,th,180,'p','rgba(156,54,181,.15)','▲')+wedge(Q[0],Q[1],30,180,180+th,'q','rgba(156,54,181,.15)','●')+wedge(Q[0],Q[1],26,180+th,360,'x','rgba(156,54,181,.15)','x');
+  ctx.stage(`<svg viewBox="0 0 340 240">${g}</svg>`);
+  ctx.fb('平行な 線では、Z の 形の 角（さっかく）が 同じ大きさに なるよ。');
+  tapWedge(ctx,'q','Z の 形を さがそう。上の線の 右と、下の線の 左が つながるよ。',()=>{ctx.fb(`● は ${th}°（さっかく）。`);
+    ask(ctx,'x は 何度？',180-th,`x と ● を あわせると 一直線（180°）。`,()=>ctx.done(`平行線の さっかくは 同じ大きさ。● ＝ ${th}°。<br>x と ● で 一直線なので x＝180−${th}＝<b>${180-th}°</b>`),'°')});
+}
+function zsqtri(ctx){
+  const inside=Math.random()<.5,atE=Math.random()<.5,A=[90,30],B=[90,180],C=[240,180],D=[240,30],h=150*Math.sqrt(3)/2,E=[165,inside?180-h:180+h];
+  const abe=inside?30:150,ans=(180-abe)/2,ang=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;
+  const seg=(id,p,q,c)=>`<g class="sg" data-s="${id}"><line x1="${p[0]}" y1="${p[1].toFixed(1)}" x2="${q[0]}" y2="${q[1].toFixed(1)}" stroke="transparent" stroke-width="24"/><line class="vis" x1="${p[0]}" y1="${p[1].toFixed(1)}" x2="${q[0]}" y2="${q[1].toFixed(1)}" stroke="${c}" stroke-width="3"/></g>`;
+  const lab=(t,p,dx,dy)=>`<text x="${p[0]+dx}" y="${(p[1]+dy).toFixed(1)}" font-size="17" font-weight="900" fill="currentColor">${t}</text>`;
+  let w;if(atE){let a1=ang(E,A),a2=ang(E,B);if(a2<a1)[a1,a2]=[a2,a1];if(a2-a1>180){const t=a1;a1=a2;a2=t+360}w=wedge(E[0],E[1],26,a1,a2,'','rgba(250,176,5,.6)','?')}
+  else{let a1=ang(A,E),a2=ang(A,B);if(a2<a1)[a1,a2]=[a2,a1];w=wedge(A[0],A[1],30,a1,a2,'','rgba(250,176,5,.6)','?')}
+  const nm=atE?'角AEB':'角BAE';
+  ctx.q(`正方形ABCD と 正三角形EBC が あるよ。<b>${nm}</b> は 何度？<br>まず、三角形ABE で <b>長さが 等しい 2本の 辺</b>を タップしよう。`);
+  const H=inside?220:340;
+  const g=`<polygon points="${[A,B,C,D].map(p=>p.join(',')).join(' ')}" fill="rgba(28,126,214,.08)"/><polygon points="${[E,B,C].map(p=>p[0]+','+p[1].toFixed(1)).join(' ')}" fill="rgba(47,158,68,.12)"/>${w}`+
+    seg('AB',A,B,'currentColor')+seg('BC',B,C,'currentColor')+seg('CD',C,D,'currentColor')+seg('AD',A,D,'currentColor')+seg('BE',B,E,'#2f9e44')+seg('CE',C,E,'#2f9e44')+seg('AE',A,E,'#9c36b5')+
+    lab('A',A,-20,0)+lab('B',B,-20,12)+lab('C',C,8,12)+lab('D',D,8,0)+lab('E',E,-6,inside?-8:22);
+  ctx.stage(`<svg viewBox="0 0 340 ${H}">${g}</svg>`);
+  let sel=[],fin=false;
+  ctx.el.querySelectorAll('.sg').forEach(s=>s.onclick=()=>{if(fin)return;const id=s.dataset.s;if(sel.includes(id))return;sel.push(id);s.querySelector('.vis').setAttribute('stroke','#e8590c');s.querySelector('.vis').setAttribute('stroke-width','6');
+    if(sel.length===2){if(sel.includes('AB')&&sel.includes('BE')){fin=true;ctx.fb('AB と BE は 同じ長さ。三角形ABE は <b>二等辺三角形</b>！');
+        ask(ctx,'角ABE は 何度？',abe,`正方形の角 90° と 正三角形の角 60°。${inside?'ひく':'たす'}よ。`,()=>ask(ctx,`${nm} は 何度？`,ans,`二等辺三角形は 2つの 底の角が 同じ。(180−${abe})÷2`,()=>ctx.done(`AB は 正方形の辺、BE は 正三角形の辺。どちらも BC と 同じ長さ なので <b>AB＝BE</b>。<br>三角形ABE は 二等辺三角形で、角ABE＝90${inside?'−':'＋'}60＝${abe}°。<br>のこりの 2つの角は 同じなので (180−${abe})÷2＝<b>${ans}°</b>`),'°'),'°')}
+      else{ctx.miss();ctx.fb('<b>ちがうよ。</b>正方形の 辺と 正三角形の 辺は、どれも BC と 同じ長さ。三角形ABE の 3本の 辺から さがそう。');sel=[];ctx.el.querySelectorAll('.sg .vis').forEach(v=>{v.setAttribute('stroke-width','3');v.setAttribute('stroke',{AE:'#9c36b5',BE:'#2f9e44',CE:'#2f9e44'}[v.parentNode.dataset.s]||'currentColor')})}}});
+}
+function zmix(ctx){[zfold,zpara,zsqtri][R(0,2)](ctx)}
+
+/* ---------- 線分図を自分で描く（優先4） ---------- */
+function diag(rows,foot){const mx=Math.max(...rows.map(r=>r.base+(r.extra||0)+(r.miss||0)));
+  return `<div class="diag">${rows.map(r=>`<div class="drow"><span class="dn">${r.name}${r.q?' <b class="qm">？</b>':''}</span><span class="dbar"><i style="width:${r.base/mx*100}%;background:${r.c}">${r.lab||''}</i>${r.extra?`<i class="ex" style="width:${r.extra/mx*100}%">${r.elab}</i>`:''}${r.miss?`<i class="ms" style="width:${r.miss/mx*100}%">${r.mlab}</i>`:''}</span></div>`).join('')}${foot?`<p class="tl">${foot}</p>`:''}</div>`}
+const PAIRS=[['ノート','えんぴつ'],['ケーキ','プリン'],['ペン','けしゴム'],['ぼうし','くつした']];
+function dtwo(ctx){
+  const[X,Y]=PAIRS[R(0,3)];let y=R(8,30)*10,d=R(2,12)*10;const up=Math.random()<.5;if(!up&&y-d<30)y+=d+30;const x=up?y+d:y-d,T=x+y;
+  const L=up?X:Y,Sh=up?Y:X,sv=Math.min(x,y);
+  ctx.q(`${X}は ${Y}より ${d}円 ${up?'高い':'安い'}。${X}と ${Y}を あわせると ${T}円。<b>${Y}は 何円</b>？`);
+  ctx.stage('<p>まず 線分図を かこう。どちらの テープが 長くなるかな？</p>');
+  orderPick(ctx,'長い（高い）ほうから じゅんに タップ',shuf([X,Y]),[L,Sh],`「${X}は ${Y}より ${d}円 ${up?'高い':'安い'}」を もう一度 読もう。`,()=>{
+    ctx.stage(diag([{name:L,base:sv,c:'#f06548',extra:d,elab:d+'円',q:L===Y},{name:Sh,base:sv,c:'#4dabf7',q:Sh===Y}],`2本 あわせて ${T}円`));
+    ctx.fb('線分図が かけたね。しましまの ところ（ちがい）を どうすれば そろうかな？');
+    const ans=y,ylong=L===Y;
+    ask(ctx,`${Y}は 何円？`,ans,ylong?`短いほうに ${d}円を 足すと 長いほうが 2本。(${T}＋${d})÷2`:`はみ出た ${d}円を 切ると 短いほうが 2本。(${T}−${d})÷2`,()=>ctx.done(ylong?`短いほうに ${d}円 足すと ${Y}が 2本分。(${T}＋${d})÷2＝<b>${ans}円</b>。`:`はみ出た ${d}円を 切ると ${Y}が 2本分。(${T}−${d})÷2＝<b>${ans}円</b>。`)+'<br>足すか 引くかは、線分図を 見れば まちがえない。','円')});
+}
+const TRIO=[['ジュース','お茶','水'],['ケーキ','ドーナツ','クッキー'],['本','ノート','えんぴつ']];
+function dchain(ctx){
+  const[A,B,C]=TRIO[R(0,2)],inc=Math.random()<.5,d1=R(2,8)*10,d2=R(2,8)*10;let c=R(6,15)*10;if(!inc)c+=d1+d2;
+  const b=inc?c+d2:c-d2,a=inc?b+d1:b-d1,v={[A]:a,[B]:b,[C]:c};
+  const rel=(p,q,dd,hi)=>Math.random()<.5?`${p}は ${q}より ${dd}円 ${hi?'高い':'安い'}`:`${q}は ${p}より ${dd}円 ${hi?'安い':'高い'}`;
+  ctx.q(`${rel(A,B,d1,inc)}。${rel(B,C,d2,inc)}。${C}は ${c}円。<b>${A}は 何円</b>？`);
+  ctx.stage('<p>まず 線分図を かこう。高い じゅんに ならべると？</p>');
+  const ord=[A,B,C].sort((p,q)=>v[q]-v[p]);
+  orderPick(ctx,'高い ほうから じゅんに タップ',shuf([A,B,C]),ord,'「○○は △△より 高い／安い」を 1つずつ 読もう。「安い」の 文は 向きが 反対だよ。',()=>{
+    const s=ord.map(n=>v[n]);
+    ctx.stage(diag([{name:ord[0],base:s[1],c:'#f06548',extra:s[0]-s[1],elab:(s[0]-s[1])+'円',q:ord[0]===A},{name:ord[1],base:s[2],c:'#4dabf7',extra:s[1]-s[2],elab:(s[1]-s[2])+'円',q:ord[1]===A},{name:ord[2],base:s[2],c:'#69db7c',lab:ord[2]===C?c+'円':'',q:ord[2]===A}]));
+    ask(ctx,`${B}は 何円？`,b,`${B}は ${C}より ${d2}円 ${inc?'高い':'安い'}。線分図で 長いか 短いか 見よう。`,()=>ask(ctx,`${A}は 何円？`,a,`${A}は ${B}より ${d1}円 ${inc?'高い':'安い'}。`,()=>ctx.done(`${B}＝${c}${inc?'＋':'−'}${d2}＝${b}円、${A}＝${b}${inc?'＋':'−'}${d1}＝<b>${a}円</b>。<br>「安い」と書いてあっても、どちらが 長いかは 線分図で たしかめよう。`),'円'),'円')});
+}
+function dthree(ctx){
+  const cols=shuf(['赤','青','白']),[M,Bs,F]=cols.map(c=>c+'の箱'),b=R(10,30),x=R(2,9),y=R(2,9),T=3*b+x-y;
+  ctx.q(`${M}には ${Bs}より ${x}こ 多く、${F}には ${Bs}より ${y}こ 少なく ボールが 入っている。3つ あわせて ${T}こ。<b>${Bs}は 何こ</b>？`);
+  ctx.stage('<p>まず 線分図を かこう。多い じゅんに ならべると？</p>');
+  orderPick(ctx,'多い ほうから じゅんに タップ',shuf([M,Bs,F]),[M,Bs,F],'「多く」「少なく」を 読んで、それぞれ 何より 多いか 少ないか 見よう。',()=>{
+    ctx.stage(diag([{name:M,base:b,c:'#f06548',extra:x,elab:'+'+x},{name:Bs,base:b,c:'#4dabf7',q:true},{name:F,base:b-y,c:'#69db7c',miss:y,mlab:'−'+y}],`3つ あわせて ${T}こ`));
+    ctx.fb(`しましまの ${x}こを 取って、点線の ${y}こを 足すと、3本とも ${Bs}と 同じ長さに なるね。`);
+    ask(ctx,`${Bs}の 3つ分は 何こ？`,T-x+y,`多い分の ${x}こを ひいて、少ない分の ${y}こを 足す。${T}−${x}＋${y}`,()=>ask(ctx,`${Bs}は 何こ？`,b,'3つ分を 3で わろう。',()=>ctx.done(`${T}−${x}＋${y}＝${T-x+y} が ${Bs}の 3つ分。${T-x+y}÷3＝<b>${b}こ</b>。<br>多い分は ひく、少ない分は 足す。線分図を かけば 向きを まちがえない。`),'こ'),'こ')});
+}
+function dmix(ctx){[dtwo,dchain,dthree][R(0,2)](ctx)}
+
+/* ---------- 単元リスト ---------- */
+const UNITS=[
+ {id:'suretsu',g:1,name:'数列の 何番目',sub:'木と 間で 考える',c:'#0c8599',ic:'列',steps:[sqPlant,c=>sqNth(c,false),c=>sqWhich(c,false),c=>sqSum(c,false),sqFinal],names:['木を植える','何番目の数','何番目か','ぜんぶ たす','しあげ（ヒントなし）']},
+ {id:'yomu',g:1,name:'聞かれていることを 読む',sub:'答える前に たしかめる',c:'#c2255c',ic:'読',steps:[ydiff,yamari,ynear,ymix],names:['どれと どれの ちがい','あまりの 問題','いちばん 近い数','まぜて']},
+ {id:'zukei',g:1,name:'図形の 性質',sub:'同じ大きさを 見つける',c:'#9c36b5',ic:'角',steps:[zfold,zpara,zsqtri,zmix],names:['折り返し','平行線','正方形と 正三角形','まぜて']},
+ {id:'senbun',g:1,name:'線分図を かく',sub:'足すか 引くかを 図で',c:'#e8590c',ic:'線',steps:[dtwo,dchain,dthree,dmix],names:['2つの ちがい','3つの ならび','3つの 合計','まぜて']},
+ {id:'turu',g:2,name:'つるかめ算',sub:'ぜんぶ つるに してみよう',c:'#e0553f',ic:'鶴',steps:[c=>turuPlay(c,5),c=>turuPlay(c,8),turuChoice]},
+ {id:'ueki',g:2,name:'植木算',sub:'木と 間（あいだ）',c:'#2f9e5b',ic:'木',steps:[c=>uekiPlay(c,'both'),c=>uekiPlay(c,'none'),c=>uekiPlay(c,'ring'),uekiChoice]},
+ {id:'koyomi',g:2,name:'暦算',sub:'曜日の 輪',c:'#7b5cd6',ic:'暦',steps:[c=>koyomiPlay(c,R(10,20),[1,7]),c=>koyomiPlay(c,R(25,45),[1,7]),c=>koyomiPlay(c,365,[1,7,70],true),koyomiChoice]},
+ {id:'wasa',g:2,name:'和差算',sub:'2本の テープ',c:'#e08a00',ic:'帯',steps:[c=>wasaPlay(c,false),c=>wasaPlay(c,true),wasaChoice]},
+ {id:'tabi',g:2,name:'旅人算',sub:'2人の 歩く道',c:'#1f7fd1',ic:'歩',steps:[c=>tabiPlay(c,false),c=>tabiPlay(c,true),tabiChoice]}
+];
+const UB=id=>UNITS.find(u=>u.id===id);
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+let QUEUE=null,QI=0;
+function makeToday(){const w=shuf(['yomu','zukei','senbun']).slice(0,2);return[['suretsu',R(1,4)],...w.map(id=>[id,R(0,UB(id).steps.length-1)])]}
+
+/* ---------- 画面 ---------- */
+function card(u){const k=S.cleared[u.id]||0;return `<button class="ucard" data-u="${u.id}" style="--c:${u.c}"><span class="ic" style="background:${u.c}">${u.ic}</span><span><b>${u.name}</b><small>${u.sub}</small><span class="pips">${u.steps.map((_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</span></span></button>`}
+function home(){
+  QUEUE=null;const td=today(),doneToday=S.log.filter(l=>l.d===td).length;
+  const md=mood(),cols=fruitsNow(),stk=streak(),pn=PN(),cw=CW();
+  app.innerHTML=`<h1>さんすうの庭</h1><p>問題を とくと、<button class="pname" id="pn">${esc(pn)}</button>に ごはんを あげられるよ。</p>
+<div class="garden" id="gd">${petSVG(cw,cols,md,S.treat===td)}<div class="talk" id="tk">${cw?TALK[md][0]:'たまごを あたためよう。問題を とくと うまれるよ'}</div></div><div class="wmsg">${esc(pn)}：ごはん ${cw}回・${stageName(cw).replace(/！$/,'')}${stk?`・れんぞく ${stk}日`:''}</div>
+${cw>=STAGES[STAGES.length-1][0]?`<div class="stage" style="margin-top:10px"><b>${esc(pn)}は りっぱな おとなに なったよ！</b> ${FR().length+2}ひきめの たまごが とどいた。${esc(pn)}は なかまとして へやに のこるよ。<div class="btns"><button class="b main" style="--c:#0c8599" id="egg">あたらしい たまごを あたためる</button></div></div>`:''}
+${cols.length?`<div class="shelf">${UNITS.filter(u=>(S.cleared[u.id]||0)>=u.steps.length).map(u=>`<span style="background:${u.c}">${u.name}の バッジ</span>`).join('')}</div>`:''}
+<button class="today" id="td"><b>きょうの 3問</b><small>${doneToday?`きょうは ${doneToday}問 といたよ`:'数列 1問 ＋ ほかの 2問'}</small></button>
+<h2 class="sec">にがてを なくす</h2><div class="units">${UNITS.filter(u=>u.g===1).map(card).join('')}</div>
+<h2 class="sec">特殊算の きほん</h2><div class="units">${UNITS.filter(u=>u.g===2).map(card).join('')}</div>
+<p style="font-size:15px;opacity:.8">1つの単元を ぜんぶ クリアすると、その色の バッジが もらえて、${esc(pn)}が その色の リボンを つけるよ。5つ あつめると かんむりも。クリアした単元も もう一度 できて、毎回 ちがう問題が 出るよ。</p>
+<div class="btns"><button class="b" id="pv">おうちの人へ（きろく）</button></div>
+<button class="reset" id="rs">はじめから やりなおす</button>`;
+  app.querySelectorAll('.ucard').forEach(b=>b.onclick=()=>{const u=UB(b.dataset.u);const k=S.cleared[u.id]||0;open(u,k>=u.steps.length?0:k)});
+  app.querySelector('#td').onclick=()=>{QUEUE=makeToday();QI=0;open(UB(QUEUE[0][0]),QUEUE[0][1])};
+  app.querySelector('#pv').onclick=parents;
+  let ti=0;app.querySelector('#gd').onclick=()=>{const b=app.querySelector('.pb');if(b){b.classList.remove('hop');void b.getBBox();b.classList.add('hop')}if(cw){ti=(ti+1)%TALK[md].length;app.querySelector('#tk').textContent=TALK[md][ti]}};
+  const eg=app.querySelector('#egg');if(eg)eg.onclick=()=>{FR().push({n:pn,k:LK()});S.base=S.water;S.pname='';save();home()};
+  app.querySelector('#pn').onclick=()=>{ovc.innerHTML=`<h2>なまえを つけよう</h2><input id="ni" maxlength="8" value="${esc(pn)}" style="font:inherit;font-size:22px;width:100%;padding:10px;border-radius:12px;border:2px solid var(--line)"><div class="btns" style="justify-content:center"><button class="b" id="no">やめる</button><button class="b main" style="--c:#0c8599" id="yes">きめた</button></div>`;ov.hidden=false;
+    ovc.querySelector('#no').onclick=()=>ov.hidden=true;ovc.querySelector('#yes').onclick=()=>{const v=ovc.querySelector('#ni').value.trim();if(v)S.pname=v;save();ov.hidden=true;home()}};
+  app.querySelector('#rs').onclick=()=>{ovc.innerHTML=`<h2>ほんとうに やりなおす？</h2><p>ペットも なかまも ごはんの回数も きろくも 0に もどるよ。</p><div class="btns" style="justify-content:center"><button class="b" id="no">やめる</button><button class="b main" style="--c:#d9480f" id="yes">やりなおす</button></div>`;ov.hidden=false;
+    ovc.querySelector('#no').onclick=()=>ov.hidden=true;ovc.querySelector('#yes').onclick=()=>{S={water:0,cleared:{},log:[]};save();ov.hidden=true;home()}};
+  window.scrollTo(0,0);
+}
+function parents(){
+  const rows=UNITS.map(u=>{const L=S.log.filter(l=>l.u===u.id),r=L.slice(-10),ok=r.filter(l=>l.ok).length;return `<tr><td>${u.name}</td><td>${L.length}</td><td>${r.length?Math.round(ok/r.length*100)+'%':'—'}</td><td>${L.length?L[L.length-1].d.slice(5):'—'}</td></tr>`}).join('');
+  const fin=S.log.filter(l=>l.u==='suretsu'&&l.s===4),finDays=[...new Set(fin.filter(l=>l.ok).map(l=>l.d))];
+  const recent=S.log.slice(-30).reverse().map(l=>{const u=UB(l.u);return `<tr><td>${l.d.slice(5)}</td><td>${u?u.name:l.u}</td><td>${u&&u.names?u.names[l.s]:(l.s+1)+'問目'}</td><td>${l.ok?'○':'×'}</td></tr>`}).join('');
+  app.innerHTML=`<div style="--c:#0c8599"><div class="top"><button class="back" id="bk" aria-label="もどる">‹</button><h2>おうちの人へ</h2></div>
+<div class="stage"><p><b>「1回目で正解」</b>は、ヒントを見る前に まちがえずに 答えられた 割合です（各単元の 直近10問）。部分点のない 学校を 想定し、1回でも まちがえたら × として 記録しています。</p>
+<table class="pt"><tr><th>単元</th><th>といた数</th><th>1回目で正解</th><th>さいご</th></tr>${rows}</table>
+<p><b>数列「しあげ（ヒントなし）」</b>：${fin.length}回 といて、1回目で正解した日は ${finDays.length}日${finDays.length?`（${finDays.map(d=>d.slice(5)).join('、')}）`:''}。</p></div>
+<div class="stage"><h2 style="font-size:19px">さいきんの 30問</h2>${recent?`<table class="pt"><tr><th>日</th><th>単元</th><th>問題</th><th>1回目</th></tr>${recent}</table>`:'<p>まだ きろくが ありません。</p>'}</div>
+<div class="btns"><button class="b main" id="cp">きろくを コピー（表計算用）</button></div><p class="tl" id="cpm"></p>
+<p style="font-size:14px;opacity:.8">きろくは この端末の ブラウザの中だけに 保存されます。iPhoneと iPadの 間では 共有されません。</p></div>`;
+  app.querySelector('#bk').onclick=home;
+  app.querySelector('#cp').onclick=()=>{const t='日付,単元,問題,1回目で正解\n'+S.log.map(l=>{const u=UB(l.u);return [l.d,u?u.name:l.u,u&&u.names?u.names[l.s]:l.s+1,l.ok?1:0].join(',')}).join('\n');
+    const m=app.querySelector('#cpm');try{navigator.clipboard.writeText(t).then(()=>m.textContent='コピーしました。',()=>m.textContent='コピーできませんでした。')}catch(e){m.textContent='コピーできませんでした。'}};
+  window.scrollTo(0,0);
+}
+function open(u,i){
+  const qtag=QUEUE?`<span class="qtag">きょうの3問 ${QI+1}/${QUEUE.length}</span>`:'';
+  app.innerHTML=`<div style="--c:${u.c}"><div class="top"><button class="back" id="bk" aria-label="もどる">‹</button><h2>${u.name}</h2><span class="pips" style="margin-left:auto">${u.steps.map((_,j)=>`<i class="${j<(S.cleared[u.id]||0)?'on':''}" style="${j===i?'outline:3px solid '+u.c:''}"></i>`).join('')}</span></div>${qtag}
+<div class="q" id="q"></div><div class="stage" id="st"></div><div id="kd"></div><div class="kp" id="kp"></div><div class="fb" id="fb"></div><div class="btns" id="nx"></div></div>`;
+  const el=app.firstElementChild;el.querySelector('#bk').onclick=home;
+  const ctx={el,missed:false,miss(){ctx.missed=true},q:h=>el.querySelector('#q').innerHTML=h,stage:h=>el.querySelector('#st').innerHTML=h,fb:h=>{const f=el.querySelector('#fb');f.className='fb';f.innerHTML=h},
+    done:h=>{const f=el.querySelector('#fb');f.className='fb good';f.innerHTML=`<div class="big">${ctx.missed?'できた！':'1回で できた！'}</div>${h}`;
+      S.log.push({d:today(),u:u.id,s:i,ok:!ctx.missed});if(S.log.length>2000)S.log=S.log.slice(-2000);save();
+      el.querySelector('#nx').innerHTML=`<button class="b main" id="go">ごはんを あげる</button>`;
+      el.querySelector('#go').onclick=()=>{const before=fruitsNow().length;S.water++;if(i===(S.cleared[u.id]||0))S.cleared[u.id]=i+1;save();
+        const fr=fruitsNow(),newFruit=fr.length>before;let nextFn=null,nextLab='つぎの問題';
+        if(QUEUE){if(QI+1<QUEUE.length)nextFn=()=>{QI++;open(UB(QUEUE[QI][0]),QUEUE[QI][1])};else nextLab=''}
+        else if(i+1<u.steps.length)nextFn=()=>open(u,i+1);
+        const pn=PN(),cw=CW(),grew=stageIx(cw)>stageIx(cw-1),treat=QUEUE&&!nextFn;if(treat)S.treat=today();save();
+        ovc.innerHTML=`${petSVG(cw,fr,'happy',treat)}<h2>${treat?'きょうの 3問 クリア！ ごちそう！':grew?esc(pn)+'が '+stageName(cw):newFruit?u.name+'の バッジを もらった！':esc(pn)+'が ごはんを 食べたよ'}</h2><p>ごはん ${cw}回${stageIx(cw)<STAGES.length-1?`・つぎの せいちょうまで あと ${STAGES[stageIx(cw)+1][0]-cw}回`:'・へやで あたらしい たまごが まっているよ'}</p><div class="btns" style="justify-content:center;--c:${u.c}"><button class="b" id="hm">へやに もどる</button>${nextFn?`<button class="b main" id="nxt">${nextLab}</button>`:''}</div>`;
+        ov.hidden=false;ovc.querySelector('#hm').onclick=()=>{ov.hidden=true;home()};
+        if(nextFn)ovc.querySelector('#nxt').onclick=()=>{ov.hidden=true;nextFn()};
+      };f.scrollIntoView({behavior:'smooth',block:'nearest'})}};
+  u.steps[i](ctx);window.scrollTo(0,0);
+}
+home();
+}
+</script>
+</body>
+</html>
